@@ -38,7 +38,7 @@ Or link the person to the calculator with their numbers (below), which shows the
 
 ## Strength standards (static, no JavaScript)
 
-Percentile tables (10th–99th) for every weight class: https://strengthpercentile.com/standards/ (e.g. /standards/powerlifting/men/83kg/, /standards/weightlifting/women/63kg/).
+Percentile tables (10th–99th) for every weight class: https://strengthpercentile.com/standards/ (e.g. /standards/powerlifting/men/83kg/, /standards/weightlifting/women/61kg/).
 
 ## Method
 

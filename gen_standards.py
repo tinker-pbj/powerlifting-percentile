@@ -1,7 +1,7 @@
 """Static strength-standards pages (crawlable, no JavaScript), generated from the same tables as the calculator.
 
 docs/standards/index.html and docs/standards/{powerlifting,weightlifting}/{men,women}/{class}/index.html, plus
-docs/sitemap.xml. Run after build.py and build_wl.py.
+docs/sitemap.xml. A class that's gone leads to the nearest one. Run after build.py and build_wl.py.
 """
 import json, math, os, html, datetime
 from pctlib import quantile
@@ -16,7 +16,8 @@ SPORTS = {
                      'plus_bw': {'M': 135, 'F': 100}},
     'weightlifting': {'file': 'docs/wl/data.json', 'lifts': [('snatch', 'Snatch'), ('cleanjerk', 'Clean & jerk'), ('total', 'Total')],
                       'round': 1, 'who': 'competitive weightlifters', 'param': 'sp=wl&',
-                      'classes': {'M': [60, 65, 71, 79, 88, 94, 110, '110+'], 'F': [48, 53, 58, 63, 69, 77, 86, '86+']},
+                      'classes': {'M': [60, 65, 70, 75, 85, 95, 110, '110+'], 'F': [49, 53, 57, 61, 69, 77, 86, '86+']},  # the IWF's since 1 August 2026
+                      'gone': {'M': {71: 70, 79: 75, 88: 85, 94: 95}, 'F': {48: 49, 58: 57, 63: 61}},  # a class before that: the nearest one now
                       'plus_bw': {'M': 125, 'F': 100}},
 }
 SEX = {'M': ('men', 'Men'), 'F': ('women', 'Women')}
@@ -93,10 +94,16 @@ for sport, cfg in SPORTS.items():
 <p><a class="cta" href="{calc}">Calculate your exact percentile →</a></p>
 <div class="sec"><h2>Other weight classes</h2>{nav}</div>
 <div class="sec"><h2>How these are calculated</h2>
-<p>From OpenPowerlifting / OpenWeightlifting meet results{', raw and drug-tested only' if sport == 'powerlifting' else ''}. Each lifter counts once, at their best result, and lifters closer to {bw} kg bodyweight count more (a bell curve about ±3.5% wide). Percentiles are among people who compete, a strong crowd.</p></div>"""
+<p>From OpenPowerlifting / OpenWeightlifting meet results{', raw and drug-tested only' if sport == 'powerlifting' else ''}. Each lifter counts once, at their best result, and lifters closer to {bw} kg bodyweight count more (a bell curve about ±3.5% wide). Percentiles are among people who compete, a strong crowd.{' The classes are the ones the International Weightlifting Federation has used since 1 August 2026.' if sport == 'weightlifting' else ''}</p></div>"""
             os.makedirs('docs' + url, exist_ok=True)
             open('docs' + url + 'index.html', 'w').write(page(title, desc, url, body, SNAP))
             urls.append((url, '0.7'))
+        for old, new in cfg.get('gone', {}).get(sex, {}).items():
+            to = f'/standards/{sport}/{word}/{cls_slug(new)}/'
+            os.makedirs(f'docs/standards/{sport}/{word}/{cls_slug(old)}', exist_ok=True)
+            open(f'docs/standards/{sport}/{word}/{cls_slug(old)}/index.html', 'w').write(
+                f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{Word}, {cls_label(new)}: {sport} strength standards</title>'
+                f'<link rel="canonical" href="{SITE}{to}"><meta http-equiv="refresh" content="0; url={to}"></head><body><a href="{to}">{Word}, {cls_label(new)}</a></body></html>')
 
 body = ('<div class="intro"><h1>Strength standards by weight class</h1>'
         '<p>Squat, bench, deadlift, snatch and clean &amp; jerk percentiles for men and women in every weight class, from real meet results. '
