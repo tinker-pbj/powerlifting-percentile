@@ -26,17 +26,17 @@ def rnd(x, step): return round(x / step) * step
 def kg(x): return f'{x:g}'
 def lb(x): return f'{round(x / LB / 5) * 5:,.0f}'
 
-CSS = """.crumb{font-size:.85rem;color:var(--mut);margin-bottom:6px}.crumb a{color:inherit}
-.std{padding:6px 18px 10px;margin:0 0 16px;overflow-x:auto}
-.std table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;min-width:540px}
-.std th,.std td{text-align:right;padding:10px 8px;border-bottom:1px solid var(--line)}.std th:first-child,.std td:first-child{text-align:left}
-.std tr:last-child td{border-bottom:0}.std thead th{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
-.std td small{color:var(--mut);display:block;font-size:.78rem}
-.cta{display:inline-flex;align-items:center;gap:6px;background:var(--acc);color:#fff!important;text-decoration:none;font-weight:800;font-size:.92rem;padding:10px 16px;border-radius:99px}
-.sec{padding:18px 22px;margin:0 0 16px}.sec h2{font-size:1rem;margin:0 0 10px}.sec p{margin:0;color:var(--mut);font-size:.92rem;max-width:72ch}
+CSS = """.crumb{font-size:.92rem;color:var(--mut);margin-bottom:8px}.crumb a{text-decoration:none}
+.std{margin:0 0 26px;overflow-x:auto}
+.std table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;min-width:560px}
+.std th,.std td{white-space:nowrap;text-align:right;padding:14px 8px;border-bottom:1px solid var(--line)}.std th:first-child,.std td:first-child{text-align:left;padding-left:0}.std th:last-child,.std td:last-child{padding-right:0}
+.std tr:last-child td{border-bottom:0}.std thead th{font-size:.9rem;font-weight:500;color:var(--mut);padding:8px}
+.std td b{font-weight:600}.std td small{color:var(--mut);display:block;font-size:.82rem}
+.cta{display:inline-block;color:var(--acc);text-decoration:none;font-weight:600;font-size:1.05rem;padding:8px 0}
+.sec{padding:22px 0;border-top:1px solid var(--line)}.sec h2{font-size:1.15rem;font-weight:600;letter-spacing:-.01em;margin:0 0 12px}.sec p{margin:0;color:var(--mut);max-width:68ch}
 .classes{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
-.classes a{display:block;padding:7px 12px;border-radius:9px;background:var(--soft);color:var(--ink);text-decoration:none;font-weight:700;font-size:.9rem}
-.classes a.on{background:var(--ink);color:var(--card)}"""
+.classes a{display:block;padding:9px 14px;border-radius:10px;background:var(--soft);text-decoration:none;font-weight:500}
+.classes a.on{background:var(--ink);color:var(--bg)}"""
 
 # Header and footer come from the calculator page, so every page shares them exactly.
 _INDEX = open('docs/index.html').read()
@@ -49,7 +49,7 @@ def page(title, desc, path, body, snap):
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}"><link rel="canonical" href="{SITE}{path}">
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:image" content="{SITE}/og.png"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0b0b0b"><link rel="stylesheet" href="/site.css"><style>{CSS}</style></head><body>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)"><link rel="stylesheet" href="/site.css"><style>{CSS}</style></head><body>
 {HEADER}
 <div class="wrap">{body}
 {footer}
@@ -69,7 +69,7 @@ for sport, cfg in SPORTS.items():
         links = []
         for c in classes:
             links.append((c, f'/standards/{sport}/{word}/{cls_slug(c)}/'))
-        index_parts.append(f'<div class="card sec"><h2>{Word}: {sport}</h2><ul class="classes">' + ''.join(f'<li><a href="{u}">{cls_label(c)}</a></li>' for c, u in links) + '</ul></div>')
+        index_parts.append(f'<div class="sec"><h2>{Word}: {sport}</h2><ul class="classes">' + ''.join(f'<li><a href="{u}">{cls_label(c)}</a></li>' for c, u in links) + '</ul></div>')
         for c, url in links:
             bw = cfg['plus_bw'][sex] if isinstance(c, str) else c
             bw_txt = f'{cls_label(c)} class' + (f' (about {bw} kg / {round(bw / LB)} lb)' if isinstance(c, str) else f' ({round(bw / LB)} lb)')
@@ -89,10 +89,10 @@ for sport, cfg in SPORTS.items():
             body = f"""<div class="intro"><div class="crumb"><a href="/standards/">Strength standards</a> › {sport.title()} › {Word}</div>
 <h1>{Word}, {cls_label(c)}: {sport} strength standards</h1>
 <p>How {cfg['who']} in the {bw_txt} compare. Each number is the best lift at that percentile among {word} near this bodyweight: e.g. the <b>90th percentile</b> column is stronger than 90% of them. The median total here is <b>{kg(med)} kg ({lb(med)} lb)</b>.</p></div>
-<div class="card std"><table><thead><tr><th>Lift</th>{''.join(f'<th>{p}th</th>' if p != 50 else '<th>Median</th>' for p in PCTS)}</tr></thead><tbody>{''.join(rows)}</tbody></table></div>
+<div class="std"><table><thead><tr><th>Lift</th>{''.join(f'<th>{p}th</th>' if p != 50 else '<th>Median</th>' for p in PCTS)}</tr></thead><tbody>{''.join(rows)}</tbody></table></div>
 <p><a class="cta" href="{calc}">Calculate your exact percentile →</a></p>
-<div class="card sec"><h2>Other weight classes</h2>{nav}</div>
-<div class="card sec"><h2>How these are calculated</h2>
+<div class="sec"><h2>Other weight classes</h2>{nav}</div>
+<div class="sec"><h2>How these are calculated</h2>
 <p>From OpenPowerlifting / OpenWeightlifting meet results{', raw and drug-tested only' if sport == 'powerlifting' else ''}. Each lifter counts once, at their best result, and lifters closer to {bw} kg bodyweight count more (a bell curve about ±3.5% wide). Percentiles are among people who compete, a strong crowd.</p></div>"""
             os.makedirs('docs' + url, exist_ok=True)
             open('docs' + url + 'index.html', 'w').write(page(title, desc, url, body, SNAP))
