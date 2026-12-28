@@ -1,7 +1,7 @@
 """Olympic weightlifting tables from OpenWeightlifting (public domain), same method as build.py.
 
 Input: the flattened CSV from owl_normalize.py. Each lifter (federation + name + sex) counts once per lift, at their
-best result for that lift. Youth categories are left out. Output: docs/wl/data.json.
+best result for that lift. Youth is left out: by the category's name (in Korean, too), and by the age on the day where the source has it. Output: docs/wl/data.json.
 Usage: python build_wl.py owl.csv
 """
 import duckdb, numpy as np, json, sys, math, os
@@ -17,7 +17,8 @@ con.execute(f"""CREATE TABLE base AS SELECT fed || ':' || lower(trim(name)) AS w
          WHEN regexp_matches(lower(coalesce(category,'') || ' ' || coalesce(gender,'')), '\\bmen|male|menn|boy') THEN 'M' END AS sex,
     TRY_CAST(bw AS DOUBLE) bw, TRY_CAST(snatch AS DOUBLE) sn, TRY_CAST(cj AS DOUBLE) cj, TRY_CAST(total AS DOUBLE) total, date
   FROM read_csv('{CSV}', header=true, all_varchar=true, delim=',', quote='"', escape='"')
-  WHERE NOT regexp_matches(lower(coalesce(category,'')), 'youth|ungdom|u13|u15|u17|under|school|kid|13-|14-15|16-17')""")
+  WHERE NOT regexp_matches(lower(coalesce(category,'')), 'youth|ungdom|u13|u15|u17|under|school|kid|13-|14-15|16-17|초등|중등|고등')
+    AND coalesce(TRY_CAST(age AS DOUBLE), 0) NOT BETWEEN 1 AND 17""")
 con.execute("""DELETE FROM base WHERE sex IS NULL OR bw IS NULL OR bw NOT BETWEEN 30 AND 250 OR total IS NULL OR total <= 0
   OR sn IS NULL OR sn <= 0 OR cj IS NULL OR cj <= 0 OR abs(sn + cj - total) > 1
   -- typos: nothing above the all-time world records (with a little room)
