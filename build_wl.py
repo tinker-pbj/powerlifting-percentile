@@ -16,7 +16,7 @@ con.execute(f"""CREATE TABLE base AS SELECT fed || ':' || lower(trim(name)) AS w
     CASE WHEN regexp_matches(lower(coalesce(category,'') || ' ' || coalesce(gender,'')), 'women|female|kvinner|girl') THEN 'F'
          WHEN regexp_matches(lower(coalesce(category,'') || ' ' || coalesce(gender,'')), '\\bmen|male|menn|boy') THEN 'M' END AS sex,
     TRY_CAST(bw AS DOUBLE) bw, TRY_CAST(snatch AS DOUBLE) sn, TRY_CAST(cj AS DOUBLE) cj, TRY_CAST(total AS DOUBLE) total, date
-  FROM read_csv('{CSV}', header=true, all_varchar=true)
+  FROM read_csv('{CSV}', header=true, all_varchar=true, delim=',', quote='"', escape='"')
   WHERE NOT regexp_matches(lower(coalesce(category,'')), 'youth|ungdom|u13|u15|u17|under|school|kid|13-|14-15|16-17')""")
 con.execute("""DELETE FROM base WHERE sex IS NULL OR bw IS NULL OR bw NOT BETWEEN 30 AND 250 OR total IS NULL OR total <= 0
   OR sn IS NULL OR sn <= 0 OR cj IS NULL OR cj <= 0 OR abs(sn + cj - total) > 1
